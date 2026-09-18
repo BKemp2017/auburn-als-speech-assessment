@@ -103,9 +103,11 @@ Preprocessing and classification must be combined in a scikit-learn `Pipeline` t
 
 ## Candidate Models
 
-### Regularized Logistic Regression
+A most-frequent-class `DummyClassifier` is evaluated separately on the frozen outer folds as a sanity baseline. It is not eligible for model selection.
 
-Logistic regression is the primary interpretable baseline.
+The approved proposal compares four candidate model families before the exhaustive task-subset analysis. All use the same participant-disjoint nested folds and training-fold-only preprocessing.
+
+### Regularized Logistic Regression
 
 Hyperparameter grid:
 
@@ -117,8 +119,6 @@ Hyperparameter grid:
 
 ### RBF Support Vector Machine
 
-The RBF SVM provides a nonlinear comparison.
-
 Hyperparameter grid:
 
 - `C`: `0.1`, `1`, `10`, `100`
@@ -126,26 +126,46 @@ Hyperparameter grid:
 - `class_weight`: `None`, `"balanced"`
 - Probability estimation: disabled
 
+### Random Forest
+
+Hyperparameter grid:
+
+- `n_estimators`: `500`
+- `max_depth`: `None`, `5`, `10`
+- `min_samples_leaf`: `1`, `2`
+- `class_weight`: `None`, `"balanced"`
+- Random seed: `2026`
+
+### Gradient Boosting
+
+Hyperparameter grid:
+
+- `n_estimators`: `50`, `100`
+- `learning_rate`: `0.05`, `0.1`
+- `max_depth`: `1`, `2`
+- Random seed: `2026`
+
 ## Primary Selection Metric
 
-Balanced accuracy is the primary model-selection and reporting metric:
+Macro F1 is the primary model-selection and reporting metric, matching the approved project proposal and proposal presentation:
 
 \[
-\text{Balanced Accuracy}
+F1_{macro}
 =
-\frac{\text{Sensitivity}+\text{Specificity}}{2}
+\frac{F1_{normal}+F1_{impaired}}{2}
 \]
 
-This gives equal importance to identifying documented impairment and normal speech.
+This gives equal weight to the F1 score of each class rather than reporting only the positive-class F1 score.
 
 ## Secondary Metrics
 
 Report the following for outer-test predictions:
 
+- Balanced accuracy
 - ROC-AUC
 - Sensitivity
 - Specificity
-- F1 score
+- Positive-class F1 score
 - Standard accuracy
 - Task count
 
@@ -156,24 +176,28 @@ Sensitivity treats documented speech impairment as the positive class.
 The required core uses the classifier’s default decision boundary:
 
 - Logistic regression probability threshold: `0.5`
-- SVM decision-function threshold: `0`
+- RBF SVM decision-function threshold: `0`
+- Random forest probability threshold: `0.5`
+- Gradient boosting probability threshold: `0.5`
 
 Threshold optimization is excluded from the required core. If examined later, it must occur exclusively within the inner cross-validation loop and be labeled exploratory.
 
 ## Inner-Loop Selection Rule
 
-For each task subset and outer fold:
+For the complete eight-task assessment in each outer fold:
 
-1. Select the candidate configuration with the greatest mean inner-fold balanced accuracy.
-2. If configurations tie, select the one with the smaller model-complexity setting.
-3. If still tied, prefer logistic regression.
+1. Select the candidate configuration with the greatest mean inner-fold Macro F1.
+2. If configurations tie, prefer the simpler deterministic model-family order: logistic regression, RBF SVM, random forest, gradient boosting.
+3. Within the same model family, prefer the smaller-complexity hyperparameter setting.
 4. If still tied, select the first configuration in deterministic grid order.
 
 No outer-test result may be used for model or hyperparameter selection.
 
+The selected configuration for an outer fold is then **frozen for that outer fold** and reused for every one of the 255 task subsets. Task subsets are not allowed to retune or switch model configuration independently. This preserves the proposal's fixed-pipeline comparison while keeping each outer test fold isolated from model selection.
+
 ## Task-Subset Comparison
 
-For each of the 255 task subsets, aggregate the five outer-test results.
+For each of the 255 task subsets, evaluate the subset in each outer fold using that outer fold's configuration selected from the complete eight-task inner-loop baseline. Aggregate the five outer-test results.
 
 Report:
 
@@ -186,7 +210,7 @@ The complete eight-task subset is the reference assessment.
 
 ## Minimal-Subset Selection
 
-A subset will be considered competitive when its mean outer-fold balanced accuracy is within a prespecified tolerance of the complete eight-task assessment.
+A subset will be considered competitive when its mean outer-fold Macro F1 is within a prespecified tolerance of the complete eight-task assessment.
 
 Initial tolerance:
 
@@ -197,19 +221,19 @@ Initial tolerance:
 This means a subset is competitive when:
 
 \[
-\text{BA}_{subset}
+F1_{macro,subset}
 \ge
-\text{BA}_{full} - 0.02
+F1_{macro,full} - 0.02
 \]
 
 Among competitive subsets, prefer:
 
 1. Fewer tasks
-2. Greater mean balanced accuracy
-3. Lower between-fold standard deviation
+2. Greater mean Macro F1
+3. Lower between-fold Macro F1 standard deviation
 4. Lexicographic task order for deterministic final tie-breaking
 
-The tolerance analysis must also report sensitivity to alternative tolerances of `0.01` and `0.03`.
+The tolerance analysis must also report sensitivity to alternative tolerances of `0.01` and `0.05`, matching the proposal presentation.
 
 ## Required Comparisons
 
