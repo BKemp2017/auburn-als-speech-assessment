@@ -170,8 +170,7 @@
     }
   ],
   "inference": {
-    "exploratory_noninferiority_criterion_met": false,
-    "interpretation": "This post hoc stability-aware procedure is an exploratory follow-up because its design was informed by earlier outer-test results. Meeting the statistical criterion would support future independent validation but would not independently establish noninferiority."
+    "exploratory_noninferiority_criterion_met": false
   },
   "paired_bootstrap": {
     "bootstrap_replicates": 10000,

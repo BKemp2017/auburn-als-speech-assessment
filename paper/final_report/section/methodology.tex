@@ -1,0 +1,44 @@
+\section{Method}
+
+\subsection{Dataset and Target}
+
+VOC-ALS contains 1,224 recordings from 153 participants~\cite{dubbioso2024voice}. The main handcrafted experiment uses the 102 participants with ALS. I binarize the ALSFRS-R speech item into normal speech (score 4) and documented impairment (score below 4), giving 53 normal-speech and 49 impaired-speech participants. Every recording from the same participant stays in the same fold.
+
+The core feature table has five published acoustic predictors for each of the eight tasks: mean fundamental frequency, fundamental-frequency standard deviation, harmonics-to-noise ratio, local jitter, and local shimmer. This gives 40 predictors per participant.
+
+\subsection{Handcrafted Task-Subset Evaluation}
+
+I use five outer folds and four inner folds within each outer fold, with seed 2026. Preprocessing is fitted only on training data. Within an outer fold, the full eight-task assessment is used to choose among 70 prespecified configurations spanning logistic regression, RBF SVM, random forest, and gradient boosting. That configuration is then held fixed while the task subsets are compared in the same outer fold.
+
+There are $2^8-1=255$ nonempty subsets. Task selection has two objectives, higher Macro F1 and fewer tasks. I resolve the tradeoff with a tolerance rule that takes the fewest tasks scoring within $\delta$ of the full assessment. Macro F1 is the primary metric, and the full eight-task assessment is the fold-specific reference. The main tolerance is $\delta=0.02$, with $\delta=0.01$ and $0.05$ used as sensitivity checks; these reran the same nested selection and changed only the tolerance.
+
+The exhaustive analysis is useful for discovery, but because the same outer-fold results are used to find the highest-scoring subset, its estimate can be optimistic. For the leakage-safe analysis, I repeat task selection inside each outer training split. Each subset is scored across the four inner folds using the frozen model configuration. A subset is competitive when
+\[
+\overline{F1}_{\mathrm{subset}} \geq
+\overline{F1}_{\mathrm{full}}-\delta .
+\]
+Among the competitive subsets, I choose fewer tasks first, then higher mean Macro F1, lower fold-to-fold standard deviation, and finally the subset identifier as a deterministic tie-break. The selected subset is fitted on the full outer-training data and evaluated once on the untouched outer test fold.
+
+\subsection{Selection Stability}
+
+I repeat the inner-fold selection under 10,000 paired participant bootstrap resamples per outer fold, for 50,000 selection decisions. Outer-test participants are never used during this resampling. I record both the number of selected tasks and the exact protocol and report the stability of each separately. A fixed-protocol check uses the same resamples but does not rerun selection. For each of the 254 reduced subsets, it asks whether Macro F1 stays within $\delta$ of the full assessment in every outer fold.
+
+\subsection{Raw-Audio Audit and WavLM Extension}
+
+Before using the raw audio, I audited all 1,224 WAV files. Every file was 8 kHz, mono, 16-bit PCM, so I resampled each recording to the 16 kHz that WavLM expects before extraction. The audit found eight exact duplicate-signal groups containing 17 files. One exact duplicate connected two ALS participants with contradictory targets in different outer folds. I removed both affected participants from the neural analysis, leaving 100 participants with a 52/48 target split.
+
+For each retained recording I extract a frozen \texttt{microsoft/wavlm-base-plus} representation at pinned revision \texttt{4c66d4806a428f2e922ccfa1a962776e232d487b}~\cite{chen2022wavlm}. Mean and standard-deviation pooling gives 1,536 values per recording. Within each training split, I standardize each task separately and fit PCA before classification. The primary setting keeps 16 PCA components per task. Balanced L2 logistic regression uses $C\in\{0.01,0.1,1,10\}$, selected from the full assessment inside the inner folds. I then apply the same 255-subset, $\delta=0.02$ nested-selection procedure. The 8- and 32-component settings are representation-sensitivity checks.
+
+\subsection{Paired Uncertainty and Burden}
+
+For the WavLM comparison I use 10,000 paired participant bootstrap resamples with seed 2026. The reported difference is reduced minus full mean outer-fold Macro F1. The noninferiority boundary is $-\delta=-0.02$, and the criterion is met only if the one-sided 95\% lower bound is above that value.
+
+I measure burden as the number of required recordings, total WAV duration, endpoint-trimmed duration, and a nonsilent-frame duration proxy. The nonsilent proxy uses 25 ms frames, a 10 ms hop, and a fixed $-50$ dBFS (decibels relative to full scale) silence threshold.
+
+\subsection{Exploratory Stability-Aware Follow-Up}
+
+The primary WavLM procedure selected a single task in four of the five outer folds and did not establish noninferiority. I used two final exploratory rules to test whether accepting slightly larger subsets would improve held-out performance. Each rule was written before its outer-test evaluation and was not changed afterward.
+
+The follow-up keeps the same 100 participants, 16-component WavLM representation, outer and inner folds, regularization values, and $\delta=0.02$ threshold. Eligible subsets use one to three tasks and meet the same mean inner-fold tolerance. I rank them by the highest minimum Macro F1 across the four inner folds, followed by higher mean Macro F1, lower standard deviation, fewer tasks, and subset identifier. The second rule uses the same eligible subsets but ranks them by the largest minimum inner-fold difference from the full assessment, then by fewer tasks, higher mean, lower standard deviation, and subset identifier. Each selected protocol is evaluated once on its outer test fold and then passed through the same paired bootstrap.
+
+The analysis code and figure-generation scripts are available at \url{https://github.com/BKemp2017/auburn-als-speech-assessment}.

@@ -1,6 +1,5 @@
 {
   "experiment": "exhaustive_task_subset_search",
-  "research_question": "How much structured speech is needed to retain predictive information about documented speech impairment among participants already diagnosed with ALS?",
   "task_search": {
     "available_tasks": [
       "A",
@@ -76,6 +75,5 @@
       "I": 5,
       "U": 5
     }
-  },
-  "interpretation_status": "Discovery analysis. Subsets were compared on outer-test performance, so the best observed subset is optimistic; the nested task-selection analysis gives the leakage-safe estimate."
+  }
 }

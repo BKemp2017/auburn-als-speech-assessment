@@ -1,4 +1,4 @@
-"""Regenerate every result, figure and paper number from the raw VOC-ALS data.
+"""Regenerate every result and figure from the raw VOC-ALS data.
 
 Run from the repository root:
     python src/run_all.py                       # full pipeline
@@ -32,7 +32,6 @@ STAGES = [
     "wavlm_selection",
     "recording_burden",
     "figures",
-    "paper_numbers",
 ]
 
 

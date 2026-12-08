@@ -248,12 +248,6 @@ def audit_record(audit: pd.DataFrame, pairs: pd.DataFrame) -> dict:
             "pairs_with_matching_handcrafted_features": int(pairs["all_task_features_numerically_equal"].sum()),
             "pair_comparisons": pairs.to_dict(orient="records"),
         },
-        "interpretation": "One complete eight-task audio profile is duplicated across an ALS participant and a healthy-control participant. A second ALS participant shares the same A-task recording. The ALS pair has contradictory severity targets, appears in different outer folds, and has identical A-task handcrafted predictors.",
-        "required_follow_up": [
-            "Run a duplicate-exclusion sensitivity analysis after removing both affected ALS participants.",
-            "Exclude or group the entire three-participant duplicate component before any ALS-versus-control audio model.",
-            "Do not treat the current raw-audio dataset as suitable for neural modeling until duplicate handling is frozen.",
-        ],
     }
 
 

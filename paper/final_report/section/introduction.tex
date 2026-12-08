@@ -1,0 +1,11 @@
+\section{Introduction}
+
+ALS can progressively impair speech, and repeated voice assessments become harder as bulbar symptoms advance. Smartphone recording makes remote monitoring practical, but collecting every available speech task may add burden without adding useful information. VOC-ALS contains five sustained vowels (A, E, I, O, U) and three repeated syllables (PA, TA, KA) for each participant~\cite{dubbioso2024voice}. This study asks how many of those tasks an assessment needs.
+
+I focus on participants who already have ALS. The target is the speech item of the ALS Functional Rating Scale--Revised (ALSFRS-R)~\cite{cedarbaum1999alsfrs}: a score of 4 is treated as normal speech, and a score below 4 as documented speech impairment. Diagnosis and screening are outside the scope of this study.
+
+I first evaluated every nonempty subset of the eight tasks using the published acoustic features, then repeated task selection inside each outer training split so that held-out participants could not influence which subset was chosen. A participant-resampling analysis measured how stable the selected task count and the exact task combination were. I then asked the same low-burden question with frozen WavLM speech representations of the raw recordings and checked whether the answer changed with principal component analysis (PCA) dimensionality. Finally, I used the WAV files to measure how much recording time the reduced policy removes.
+
+Two final exploratory experiments tested different selection rules. Both allowed up to three tasks. The first favored candidates with the strongest worst-fold inner-validation score, and the second favored the smallest worst-fold gap to the full assessment. I fixed each rule before evaluating its outer-test results and stopped after these two runs.
+
+The contribution is a leakage-safe estimate of how far the VOC-ALS protocol can be shortened, a test of how stable the chosen tasks are, and a direct measure of the recording time saved.

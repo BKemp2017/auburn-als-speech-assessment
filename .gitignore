@@ -21,14 +21,17 @@ Thumbs.db
 .env.*
 !.env.example
 
-# Raw or generated research data
+# VOC-ALS audio, metadata, folds and features (participant-level, never tracked)
 data/raw/
 data/interim/
 data/processed/
+*.wav
+*.xlsx
 
-# Generated experiment artifacts
-experiments/runs/
+# Per-participant outputs: predictions, fold metrics, embeddings
 results/generated/
+*_predictions.csv
+*.npz
 
 # Model artifacts
 *.joblib
@@ -37,3 +40,11 @@ results/generated/
 *.pt
 *.pth
 
+
+# LaTeX build files
+*.aux
+*.bbl
+*.blg
+*.log
+*.out
+*.synctex.gz

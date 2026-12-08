@@ -92,8 +92,8 @@ def exclusion(features, outer_folds, nested_folds, configurations, excluded, pri
                 "original_participants": original_participants,
                 "excluded_participants": len(excluded),
                 "remaining_participants": len(features),
-                "exclusion_reason": "Two ALS participants shared an exact A-task recording, had contradictory targets, appeared in different outer folds, and had identical A-task handcrafted predictors.",
-                "fold_policy": "Preserve the frozen outer and inner assignments after filtering the two affected participants.",
+                "exclusion_reason": "shared exact A-task recording with contradictory targets",
+                "fold_policy": "frozen folds with the two participants removed",
             },
             "fold_selections": fold_selections(fold_metrics),
             "selection_frequency": {str(k): int(v) for k, v in fold_metrics["selected_subset"].value_counts().items()},
@@ -194,7 +194,6 @@ def main() -> None:
                 name: policy(name, features, outer_folds, nested_folds, configurations, ids, reference, primary_inner_predictions)
                 for name, (ids, reference) in policies.items()
             },
-            "interpretation_status": "Sensitivity analysis of three defensible policies for an exact duplicated ALS recording with contradictory targets. The experiment tests whether the low-burden conclusion depends on one arbitrary duplicate-removal decision.",
         },
     )
 

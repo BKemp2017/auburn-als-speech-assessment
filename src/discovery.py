@@ -14,7 +14,6 @@ from common import (
     BOOTSTRAP_REPLICATES,
     DELTA,
     EXPERIMENTS,
-    METRICS,
     SEED,
     TASKS,
     all_subsets,
@@ -162,7 +161,6 @@ def main() -> None:
         EXPERIMENTS / "exhaustive_task_search.json",
         {
             "experiment": "exhaustive_task_subset_search",
-            "research_question": "How much structured speech is needed to retain predictive information about documented speech impairment among participants already diagnosed with ALS?",
             "task_search": {
                 "available_tasks": list(TASKS),
                 "nonempty_subsets": len(summary),
@@ -185,7 +183,6 @@ def main() -> None:
                 },
                 "top_25_task_frequency": dict(sorted(top25_counts.items(), key=lambda item: -item[1])),
             },
-            "interpretation_status": "Discovery analysis. Subsets were compared on outer-test performance, so the best observed subset is optimistic; the nested task-selection analysis gives the leakage-safe estimate.",
         },
     )
 
@@ -227,7 +224,6 @@ def main() -> None:
                 }
                 for name in ("TA_minus_FULL", "E+TA+KA_minus_FULL", "E+TA+KA_minus_TA")
             },
-            "interpretation_status": "Post-selection discovery uncertainty. These bootstrap intervals condition on the selected protocols and do not remove task-selection optimism.",
         },
     )
 

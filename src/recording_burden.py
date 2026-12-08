@@ -115,10 +115,6 @@ def main() -> None:
             "fold_results": folds.to_dict(orient="records"),
             "protocol_results": protocols.to_dict(orient="records"),
             "task_duration_results": tasks.to_dict(orient="records"),
-            "interpretation": {
-                "supported": "The evaluated fold-specific WavLM policy requires fewer recordings and less observed recording time than the complete eight-task assessment.",
-                "not_supported": "These retrospective duration proxies do not establish reduced patient fatigue, do not validate one universal task protocol, and do not replace prospective clinical burden measurement.",
-            },
         },
     )
     print(

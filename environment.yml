@@ -4,19 +4,14 @@ channels:
   - defaults
 dependencies:
   - pip
-  - python=3.11
-  - seaborn
-  - scipy
-  - scikit-learn
-  - pysoundfile
-  - ipykernel
-  - matplotlib
-  - numpy
-  - librosa
-  - jupyterlab
-  - pandas
-  - openpyxl
-  - libgomp
+  - python=3.11.16
+  - numpy=2.4.6
+  - pandas=3.0.5
+  - scipy=1.17.1
+  - scikit-learn=1.9.1
+  - matplotlib=3.11.2
+  - openpyxl=3.1.5
+  - pysoundfile=0.14.0
   - pip:
     - --extra-index-url https://download.pytorch.org/whl/cu130
     - torch==2.13.0+cu130

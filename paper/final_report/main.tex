@@ -1,0 +1,56 @@
+\documentclass{article}
+
+\usepackage[preprint,nonatbib]{project}
+
+\usepackage{enumitem}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{url}
+\usepackage{booktabs}
+\usepackage{amsfonts}
+\usepackage{nicefrac}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{times}
+\usepackage{wrapfig}
+\usepackage{epsfig}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{xspace}
+\usepackage{tabularx}
+\usepackage{multirow}
+\usepackage{subcaption}
+\usepackage{makecell}
+\usepackage{pifont}
+\usepackage{colortbl}
+\usepackage[numbers]{natbib}
+
+\title{How Much Speech Is Enough?\\
+Selecting a Minimal Set of Smartphone Voice Tasks for ALS Dysarthria Assessment}
+
+\author{%
+  Blake Kemp\\
+  Auburn University\\
+  COMP 5630/6630 Machine Learning Course Project
+}
+\date{}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+I tested whether the eight structured speech tasks in VOC-ALS can be reduced to a smaller subset while retaining most of their information about documented speech impairment in people already diagnosed with amyotrophic lateral sclerosis (ALS). The main analysis used 102 ALS participants, 40 published acoustic predictors, participant-disjoint nested cross-validation, and all 255 nonempty task subsets. Nested selection chose one to three tasks in each of the five outer folds and reached a mean held-out Macro F1 of 0.572, compared with 0.563 for all eight tasks. In 50,000 participant-resampled selections, 98.27\% used three tasks or fewer, although the exact task combination varied. I repeated the analysis with frozen WavLM representations after removing two participants linked by an exact duplicate recording. That analysis selected 1.2 tasks on average and reached a Macro F1 of 0.651, versus 0.669 for the full assessment; the paired bootstrap did not establish noninferiority at the prespecified 0.02 margin. Two exploratory stability-aware rules did not close the gap; the better of the two selected 2.61 tasks on average and reached a lower Macro F1 of 0.635. The primary WavLM policy reduced recording count and observed recording time by 84.9--85.3\%. In this cohort, the results support a much shorter assessment, while the exact task choice and formal noninferiority require validation on independent data.
+\end{abstract}
+
+\input{section/introduction.tex}
+\input{section/related_work.tex}
+\input{section/methodology.tex}
+\input{section/experiment.tex}
+\input{section/conclusion.tex}
+
+\bibliographystyle{unsrt}
+\bibliography{references}
+
+\end{document}

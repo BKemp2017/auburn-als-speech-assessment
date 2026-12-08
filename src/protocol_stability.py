@@ -214,7 +214,6 @@ def stability_record(selections: pd.DataFrame, inner: pd.DataFrame, subset_count
             "task_count_distribution": task_count_distribution(selections["task_count"]),
         },
         "per_outer_fold": per_fold,
-        "interpretation_status": "Participant resampling measures selection stability conditional on the frozen folds, fitted inner models, published acoustic features, and VOC-ALS cohort. Exact protocol instability does not invalidate a stable burden conclusion. These results are not external clinical validation and do not establish that one task is universally sufficient.",
     }
 
 
@@ -273,7 +272,7 @@ def robustness_record(fold_results: pd.DataFrame, summary: pd.DataFrame) -> dict
     best = reduced.iloc[0]
     return {
         "experiment": "fixed_protocol_robustness",
-        "analysis_role": "Exploratory cross-fold robustness assessment of fixed reduced speech-task protocols.",
+        "analysis_role": "exploratory",
         "primary_metric": "macro_f1",
         "reference_protocol": FULL_ID,
         "noninferiority_margin": DELTA,
@@ -281,7 +280,7 @@ def robustness_record(fold_results: pd.DataFrame, summary: pd.DataFrame) -> dict
             "replicates_per_outer_fold": BOOTSTRAP_REPLICATES,
             "random_seed": SEED,
             "resampling_unit": "participant",
-            "resampling_scope": "Participants were resampled independently within each inner validation fold. Identical weights were applied to every task subset and the full protocol.",
+            "resampling_scope": "within each inner validation fold, same weights for every subset",
             "confidence_interval": "Two-sided percentile 95% interval for the paired Macro F1 difference.",
         },
         "coverage": {
@@ -315,8 +314,6 @@ def robustness_record(fold_results: pd.DataFrame, summary: pd.DataFrame) -> dict
         "interpretation": {
             "universal_fixed_reduced_protocol_supported": bool(reduced["all_folds_support_noninferiority"].any()),
             "best_exploratory_subset": best["subset_id"],
-            "statement": "No fixed reduced protocol had all five point estimates inside the noninferiority margin, and no fixed reduced protocol had confidence-bound support in all five outer folds. The evidence supports a low-burden adaptive protocol policy rather than one universal task subset.",
-            "limitation": "Candidate ranking is exploratory because the same inner out-of-fold predictions were used to compare and rank the fixed protocols.",
         },
         "participant_level_fields": [],
         "source_artifacts": [

@@ -5,10 +5,10 @@ training participants only. Concatenated task components feed a balanced L2
 logistic regression whose C is tuned on the full eight-task inner CV.
 
 Analyses:
-  primary            16 components per task, the paper's locked result
+  primary            16 components per task, the result in the paper
   PCA sensitivity    8 and 32 components per task
   stability-aware    post hoc rule maximizing the worst inner-fold Macro F1 (paper)
-  final stability    post hoc rule maximizing the worst inner-fold gap to full (not in paper)
+  final stability    post hoc rule maximizing the worst inner-fold gap to full (paper)
 """
 
 from __future__ import annotations
@@ -403,7 +403,6 @@ def selection_record(design, components, regularization, fold_metrics, explained
         "inference": {
             "point_estimate_inside_margin": bootstrap["point_estimate_inside_margin"],
             "formal_noninferiority_supported": bootstrap["one_sided_bound_supports_noninferiority"],
-            "interpretation": "The reduced WavLM protocols retained similar average performance, but the paired bootstrap did not establish noninferiority at the prespecified margin.",
         },
     }
 
@@ -446,30 +445,19 @@ def pca_sensitivity(design, embeddings, primary: dict) -> None:
         write_csv(combined, f"wavlm_pca_sensitivity_{'inner_results' if name == 'inner' else name}.csv")
 
     comparison = pd.DataFrame(
-        [comparison_row(PRIMARY_COMPONENTS, "locked_primary", primary["record"])]
-        + [comparison_row(c, "prespecified_sensitivity", r["record"]) for c, r in results.items()]
+        [comparison_row(PRIMARY_COMPONENTS, "primary", primary["record"])]
+        + [comparison_row(c, "sensitivity", r["record"]) for c, r in results.items()]
     ).sort_values("pca_components_per_task")
     scenarios = []
-    for c, r in results.items():
+    for r in results.values():
         record = r["record"]
-        supported = record["inference"]["formal_noninferiority_supported"]
         record["experiment"] = "duplicate_filtered_wavlm_pca_sensitivity_scenario"
-        record["sensitivity_role"] = "prespecified_representation_dimension_check"
-        record["inference"]["interpretation"] = (
-            f"With {c} PCA components per task, the paired participant bootstrap "
-            f"{'supported noninferiority' if supported else 'did not establish noninferiority'} at the prespecified margin. "
-            "This is a prespecified representation-sensitivity result, not a new choice made from outer-test performance."
-        )
+        record["sensitivity_role"] = "representation_dimension_check"
         scenarios.append(record)
 
     primary_protocols = primary["record"]["selection_summary"]["selected_protocols"]
     max_tasks = max(int(x) for r in [primary, *results.values()] for x in r["fold_metrics"]["task_count"])
     supported_count = int(comparison["formal_noninferiority_supported"].sum())
-    burden = (
-        "The low-recording-count selection pattern persisted across the locked 16-component analysis and both prespecified PCA sensitivity settings."
-        if max_tasks <= MAX_STABILITY_TASKS
-        else "At least one PCA sensitivity setting did not preserve the one-to-three-task selection pattern."
-    )
     write_json(
         EXPERIMENTS / "wavlm_pca_sensitivity.json",
         {
@@ -483,7 +471,6 @@ def pca_sensitivity(design, embeddings, primary: dict) -> None:
                 "task_subset_count": 255,
                 "competitive_delta": DELTA,
                 "bootstrap_replicates_per_setting": BOOTSTRAP_REPLICATES,
-                "analysis_rule": "The 16-component analysis remains primary. The 8- and 32-component settings are prespecified sensitivity checks and are not selected using outer-test results.",
             },
             "representation": {
                 "encoder": WAVLM_MODEL,
@@ -508,7 +495,6 @@ def pca_sensitivity(design, embeddings, primary: dict) -> None:
                 "all_point_estimates_inside_margin": bool(comparison["point_estimate_inside_margin"].all()),
                 "formal_noninferiority_supported_setting_count": supported_count,
                 "total_pca_settings": len(comparison),
-                "interpretation": f"{burden} Formal noninferiority was supported in {supported_count} of {len(comparison)} PCA settings. The sensitivity analysis therefore describes representation robustness but does not replace the locked primary inference.",
             },
         },
         sort_keys=True,
@@ -558,7 +544,6 @@ def stability_aware(design, embeddings, primary: dict) -> None:
             "paired_bootstrap": bootstrap,
             "inference": {
                 "exploratory_noninferiority_criterion_met": bootstrap["one_sided_bound_supports_noninferiority"],
-                "interpretation": "This post hoc stability-aware procedure is an exploratory follow-up because its design was informed by earlier outer-test results. Meeting the statistical criterion would support future independent validation but would not independently establish noninferiority.",
             },
         },
         sort_keys=True,
@@ -579,7 +564,7 @@ def final_stability(design, embeddings, primary: dict) -> None:
         EXPERIMENTS / "final_stability_aware_wavlm.json",
         {
             "experiment": "final_exploratory_stability_aware_wavlm_selection",
-            "status": "EXPLORATORY_ONLY_NOT_INDEPENDENT_CONFIRMATION",
+            "status": "exploratory",
             "population": {"als_participants": len(design.labels), "excluded_duplicate_participants": len(design.excluded)},
             "design": {
                 "outer_folds": 5,
@@ -602,10 +587,9 @@ def final_stability(design, embeddings, primary: dict) -> None:
             "performance": {
                 "selected_macro_f1": float(fold_metrics["outer_test_selected_macro_f1"].mean()),
                 "full_macro_f1": float(fold_metrics["outer_test_full_macro_f1"].mean()),
-                "original_locked_selected_macro_f1": primary["record"]["outer_test_metrics"]["selected"]["macro_f1"]["mean"],
+                "original_selected_macro_f1": primary["record"]["outer_test_metrics"]["selected"]["macro_f1"]["mean"],
             },
             "paired_bootstrap": bootstrap,
-            "interpretation": "Passing an exploratory bound does not establish confirmatory noninferiority on previously inspected outer-test participants. If the one-sided lower bound is at or below -0.02, even this exploratory analysis fails to support noninferiority.",
         },
     )
     print(f"Final stability-aware: {selections['selected_subset'].tolist()}  one-sided lower {bootstrap['difference_one_sided_95_lower']:+.4f}")
@@ -617,8 +601,8 @@ def noninferiority_audit(record: dict) -> None:
     write_json(
         GENERATED / "wavlm_noninferiority_audit.json",
         {
-            "analysis": "locked_wavlm_paired_bootstrap_noninferiority_audit",
-            "role": "reproduced_decision_from_existing_manifest_not_new_test",
+            "analysis": "wavlm_paired_bootstrap_noninferiority_audit",
+            "role": "recomputed_from_primary_record",
             "participants": record["design"]["participants"],
             "outer_folds": 5,
             "metric": "mean_outer_fold_macro_f1",
@@ -630,12 +614,6 @@ def noninferiority_audit(record: dict) -> None:
             "one_sided_95_lower_bound": bootstrap["difference_one_sided_95_lower"],
             "two_sided_95_percentile_ci": [bootstrap["difference_ci_95_lower"], bootstrap["difference_ci_95_upper"]],
             "noninferiority_supported": supported,
-            "interpretation": "Noninferiority at the locked margin is supported." if supported else "Noninferiority at the locked margin is NOT established. A point estimate inside the margin is insufficient.",
-            "limitations": [
-                "A fixed dataset cannot yield additional independent patients by resampling.",
-                "Exploring margins/models after seeing outer-test outcomes cannot turn this into a new confirmatory test.",
-                "Bootstrap inference concerns this dataset and evaluation policy; external clinical validation is still required.",
-            ],
         },
     )
 

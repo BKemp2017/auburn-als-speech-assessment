@@ -1,17 +1,9 @@
-# Experiment Records
+# Experiment records
 
-This directory stores small, tracked reproducibility manifests for the major
-VOC-ALS experiments.
-
-Generated run artifacts, participant-level predictions, and other large or
-sensitive outputs are stored locally under ignored directories such as:
-
-- `experiments/runs/`
-- `results/generated/`
-
-Tracked manifests record the methodology, fixed settings, and important
-aggregate results needed to reproduce each experiment without committing
-participant-level data.
+Each JSON or CSV file here holds the settings and aggregate results of one
+experiment, with no participant-level data. Predictions, fold assignments and
+other per-participant outputs are written to `results/generated/`, which is
+not tracked.
 
 Every record here is rewritten by `python src/run_all.py`.
 
@@ -33,6 +25,5 @@ Every record here is rewritten by `python src/run_all.py`.
 | `wavlm_task_selection.json` | `wavlm_selection.py` | Primary WavLM nested selection and noninferiority bootstrap |
 | `wavlm_pca_sensitivity.json` | `wavlm_selection.py` | 8, 16, and 32 PCA components per task |
 | `wavlm_stability_aware_selection.json` | `wavlm_selection.py` | Exploratory rule ranking by worst inner-fold score (reported in the paper) |
-| `final_stability_aware_wavlm.json` | `wavlm_selection.py` | Second exploratory rule ranking by worst inner-fold gap to the full set (not in the paper) |
+| `final_stability_aware_wavlm.json` | `wavlm_selection.py` | Second exploratory rule ranking by worst inner-fold gap to the full set (reported in the paper) |
 | `recording_duration_burden.json` | `recording_burden.py` | Recording count and duration of the WavLM-selected protocols |
-| `wavlm_vs_handcrafted_comparison.csv` | `paper_numbers.py` | Duplicate-filtered same-cohort comparison |

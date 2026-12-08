@@ -216,6 +216,5 @@
         "difference": 0.015782828282828232
       }
     ]
-  },
-  "interpretation_status": "Leakage-safe nested-CV estimate of the task-selection procedure on the VOC-ALS cohort. This is not external clinical validation and does not establish that any selected task is universally sufficient."
+  }
 }

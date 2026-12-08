@@ -569,6 +569,5 @@
         }
       ]
     }
-  },
-  "interpretation_status": "Delta 0.02 remains the locked primary analysis. Delta 0.01 and delta 0.05 are prespecified sensitivity checks. Their outer-test performance must not be used to replace the primary delta. Results are based on participant-disjoint nested cross-validation within the VOC-ALS cohort and are not external clinical validation."
+  }
 }

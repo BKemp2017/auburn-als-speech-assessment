@@ -6,8 +6,8 @@
     "original_participants": 102,
     "excluded_participants": 2,
     "remaining_participants": 100,
-    "exclusion_reason": "Two ALS participants shared an exact A-task recording, had contradictory targets, appeared in different outer folds, and had identical A-task handcrafted predictors.",
-    "fold_policy": "Preserve the frozen outer and inner assignments after filtering the two affected participants."
+    "exclusion_reason": "shared exact A-task recording with contradictory targets",
+    "fold_policy": "frozen folds with the two participants removed"
   },
   "fold_selections": [
     {

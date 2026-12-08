@@ -222,7 +222,6 @@
   ],
   "inference": {
     "formal_noninferiority_supported": false,
-    "interpretation": "The reduced WavLM protocols retained similar average performance, but the paired bootstrap did not establish noninferiority at the prespecified margin.",
     "point_estimate_inside_margin": true
   },
   "outer_test_metrics": {

@@ -378,9 +378,5 @@
       "nonsilent_seconds_proxy_mean": 11.6897,
       "silent_frame_fraction_mean": 0.1938493805554032
     }
-  ],
-  "interpretation": {
-    "supported": "The evaluated fold-specific WavLM policy requires fewer recordings and less observed recording time than the complete eight-task assessment.",
-    "not_supported": "These retrospective duration proxies do not establish reduced patient fatigue, do not validate one universal task protocol, and do not replace prospective clinical burden measurement."
-  }
+  ]
 }

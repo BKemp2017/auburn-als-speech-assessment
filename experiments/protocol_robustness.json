@@ -1,10 +1,10 @@
 {
-  "analysis_role": "Exploratory cross-fold robustness assessment of fixed reduced speech-task protocols.",
+  "analysis_role": "exploratory",
   "bootstrap": {
     "confidence_interval": "Two-sided percentile 95% interval for the paired Macro F1 difference.",
     "random_seed": 2026,
     "replicates_per_outer_fold": 10000,
-    "resampling_scope": "Participants were resampled independently within each inner validation fold. Identical weights were applied to every task subset and the full protocol.",
+    "resampling_scope": "within each inner validation fold, same weights for every subset",
     "resampling_unit": "participant"
   },
   "coverage": {
@@ -35,8 +35,6 @@
   },
   "interpretation": {
     "best_exploratory_subset": "O+TA+KA",
-    "limitation": "Candidate ranking is exploratory because the same inner out-of-fold predictions were used to compare and rank the fixed protocols.",
-    "statement": "No fixed reduced protocol had all five point estimates inside the noninferiority margin, and no fixed reduced protocol had confidence-bound support in all five outer folds. The evidence supports a low-burden adaptive protocol policy rather than one universal task subset.",
     "universal_fixed_reduced_protocol_supported": false
   },
   "key_candidates": [

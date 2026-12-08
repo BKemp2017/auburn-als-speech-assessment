@@ -1,51 +1,32 @@
-# Auburn ML Research — Minimal ALS Speech Assessment
+# How Much Speech Is Enough?
 
-## Authoritative Project Title
+Selecting a minimal set of smartphone voice tasks for ALS dysarthria assessment. This is my final project for COMP 5630/6630 Machine Learning at Auburn University.
 
-**How Much Speech Is Enough? Multi-Objective Selection of Smartphone Voice Tasks for ALS Dysarthria Assessment**
+## Summary
 
-## Project Summary
+VOC-ALS asks each participant to record eight speech tasks: five sustained vowels (A, E, I, O, U) and three repeated syllables (PA, TA, KA). I tested whether a smaller subset of those tasks keeps most of the information about documented speech impairment in people already diagnosed with ALS. The target is the ALSFRS-R speech item: a score of 4 is normal speech and a score below 4 is documented impairment. This is a remote-monitoring question; the project does not diagnose or screen for ALS.
 
-This Auburn University graduate machine-learning research project asks whether a smaller subset of the eight smartphone speech exercises in VOC-ALS can preserve most of the predictive information of the complete assessment while reducing participant burden. The primary analysis concerns clinically documented speech impairment versus normal speech among participants already diagnosed with ALS. It is an assistive remote-monitoring study, not an ALS diagnostic or clinical-replacement system.
+The main analysis uses the 102 ALS participants and the 40 published acoustic predictors (mean F0, F0 standard deviation, HNR, local jitter and local shimmer for each task). All recordings from a participant stay in the same fold, and Macro F1 is the primary metric. On top of that I ran the full eight-task baseline, all 255 nonempty task subsets, nested task selection, participant-resampled stability, duplicate-recording sensitivity checks, frozen WavLM embeddings and a recording-duration analysis. The report is in `paper/final_report/`.
 
-The required core uses the 102 VOC-ALS participants with ALS and the 40 published acoustic predictors: mean F0, F0 standard deviation, HNR, local jitter, and local shimmer from each of five sustained vowels and three repeated syllables. Participants remain disjoint across cross-validation folds. Macro F1 is the primary metric.
+I started this project because of my aunt, who lived with ALS and died of it. Her experience led me to build EyeSpeak-Assist, a Raspberry Pi blink-to-speech system, and then to look for a shorter way to track speech earlier in the disease.
 
-The full eight-task baseline, all 255 nonempty task subsets, leakage-safe nested task selection, participant-resampled protocol stability, duplicate-recording sensitivity checks, a frozen WavLM representation, and a recording-duration burden analysis are complete. Results are reported in the final report under `paper/`.
+## Scope
 
-The work continues the human-centered motivation behind EyeSpeak-Assist. The researcher's aunt lived with ALS and ultimately succumbed to the disease; her experience motivated a Raspberry Pi–based blink-to-speech communication system and now this lower-burden approach to monitoring speech earlier in the progression of impairment.
+- The exhaustive 255-subset search is a discovery analysis. The nested task selection is the leakage-safe estimate.
+- Preprocessing, model selection and task selection happen only on training data at the matching level of the nested cross-validation.
+- Task count and recording duration are burden proxies. Neither measures fatigue or effort directly.
+- Results come from one cohort and are not a substitute for clinical assessment.
 
-## Scope Authority
+## Layout
 
-The proposal in `proposal/ALS_Dysarthria_Research_Proposal.md` is the authoritative specification. Its title, motivation, research questions, methodology, clinical boundaries, and scope must not change without Blake's explicit approval.
-
-The locked implementation details used for the current core experiment are documented in `proposal/MODELING_PROTOCOL.md`.
-
-## Clinical and Ethical Guardrails
-
-- Describe the work as assistive remote monitoring of speech impairment among people already diagnosed with ALS, not ALS diagnosis or screening.
-- Keep all recordings and derived participant-level features from one participant in the same cross-validation fold.
-- Perform preprocessing, model selection, hyperparameter selection, task selection, and any future evolutionary search only within training data at the appropriate validation level.
-- Do not claim replacement of neurologists, speech-language pathologists, or ALSFRS-R assessment.
-- Treat ordinal severity analysis as secondary and limit claims about moderate and severe groups, especially the five severe participants.
-- Treat demographic subgroup findings as exploratory, not strong fairness conclusions.
-- Follow VOC-ALS licensing, attribution, audio-handling, and derived-feature requirements.
-- Treat task count as the primary burden proxy. Recording duration may be added as a secondary proxy after raw audio is validated; neither directly measures fatigue or perceived effort.
-- Treat the exhaustive 255-subset results as discovery results; the nested task-selection analysis is the leakage-safe estimate.
-
-## Directory Map
-
-| Folder | Intended contents |
+| Folder | Contents |
 |---|---|
-| `proposal/` | Authoritative proposal, locked modeling protocol, and documented amendments/corrections |
-| `literature/` | Dataset documentation audit, papers, reading notes, evidence table, and bibliography |
-| `data/` | Local VOC-ALS metadata, processed feature tables, and later raw-audio artifacts; participant-level data remain excluded from Git |
-| `notebooks/` | Exploratory analyses and reproducible demonstrations |
-| `src/` | The analysis pipeline; `src/run_all.py` regenerates every result, figure, and paper number |
-| `experiments/` | Small tracked reproducibility manifests; generated runs remain ignored |
-| `results/` | Tracked non-sensitive audits plus local generated metrics, predictions, confidence intervals, statistical comparisons, and tables |
-| `figures/` | Tracked paper figures, regenerated by `src/figures.py` |
-| `presentation/` | Auburn class-presentation materials |
-| `paper/` | Course proposal, manuscript, appendices, and future submission-ready artifacts |
+| `data/` | Local VOC-ALS metadata, audio and processed features (not tracked) |
+| `src/` | The analysis pipeline; `src/run_all.py` runs every stage |
+| `experiments/` | Small tracked records of each experiment; see `experiments/README.md` |
+| `results/` | Tracked metadata and fold audits; per-participant outputs go to `results/generated/` (not tracked) |
+| `figures/` | Paper figures written by `src/figures.py` |
+| `paper/` | Course proposal; final report source and PDF in `paper/final_report/` |
 
 ## Reproducing the results
 
@@ -67,11 +48,10 @@ Each stage is also a standalone script, and `--start <stage>` resumes from one. 
 | `protocol_stability.py` | 50,000 participant-resampled selections and fixed-protocol robustness |
 | `duplicate_sensitivity.py` | Nested selection under three policies for the duplicated ALS recording |
 | `wavlm_embeddings.py` | Frozen WavLM embeddings for the duplicate-filtered cohort (skipped if present) |
-| `wavlm_selection.py` | WavLM nested selection, PCA sensitivity, and the stability-aware follow-ups |
+| `wavlm_selection.py` | WavLM nested selection, PCA sensitivity, and the two stability-aware follow-up rules |
 | `recording_burden.py` | Recording count and duration of the WavLM-selected protocols |
 | `figures.py` | Paper figures in `figures/` |
-| `paper_numbers.py` | `results/paper_numbers.md` and LaTeX tables in `results/paper_tables.tex` |
 
-WavLM embeddings are reused when `results/generated/raw_audio_wavlm_embeddings.npz` exists; `--extract-embeddings` recomputes them. Extraction takes a few minutes on a CUDA GPU. Re-extraction differs from the saved embeddings only by floating-point noise (under 1e-6), which leaves every reported result unchanged.
+WavLM embeddings are reused when `results/generated/raw_audio_wavlm_embeddings.npz` exists; `--extract-embeddings` recomputes them. Extraction takes a few minutes on a CUDA GPU. Re-extracting on CUDA gives embeddings within 1e-6 of the saved ones, which leaves every reported result unchanged.
 
-Raw voice, participant-level metadata, fold assignments, feature rows, predictions, and generated participant-level research artifacts remain excluded from Git.
+Raw audio, participant-level metadata, fold assignments, feature rows and predictions are not committed.

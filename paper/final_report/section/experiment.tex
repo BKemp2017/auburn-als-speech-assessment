@@ -1,0 +1,184 @@
+\section{Results}
+
+\subsection{Handcrafted Discovery and Nested Validation}
+
+The exhaustive discovery analysis favored very small subsets. The full eight-task assessment reached a mean Macro F1 of 0.563, well above the 0.342 of a majority-class classifier but modest in absolute terms. The best observed one-task subset, TA, reached 0.685, and the best observed three-task subset, E+TA+KA, reached 0.694. Figure~\ref{fig:discovery} summarizes the best observed subset at each task count. I treat these values as discovery results because the same outer-fold results were used to identify the highest-scoring subsets.
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=0.85\linewidth]{figures/handcrafted_discovery_by_task_count.pdf}
+    \caption{Best observed handcrafted-feature subset at each task count in the exhaustive discovery analysis. The dashed line is the full eight-task reference.}
+    \label{fig:discovery}
+\end{figure}
+
+The nested procedure gives the leakage-safe estimate of task selection. It chose one to three tasks in every outer fold. Mean outer-test Macro F1 was 0.572 for the selected protocols and 0.563 for the full assessment, a difference of 0.009. The fold-level differences ranged from $-0.021$ to $+0.051$ (SD 0.027), so this gap is within fold-to-fold variation: the reduced protocols matched the full assessment rather than beat it. Table~\ref{tab:nested} gives the fold-level selections, and Figure~\ref{fig:nested} shows the paired comparison. Tightening the tolerance to $\delta=0.01$ gave the same selections and the same mean Macro F1. Loosening it to $\delta=0.05$ gave smaller protocols (1.2 tasks on average) and a mean Macro F1 of 0.618.
+
+\begin{table}[t]
+\centering
+\caption{Leakage-safe handcrafted nested task selection.}
+\label{tab:nested}
+\small
+\begin{tabular}{clccc}
+\toprule
+Fold & Selected tasks & Count & Selected F1 & Full F1 \\
+\midrule
+0 & PA+KA & 2 & 0.568 & 0.568 \\
+1 & TA+KA & 2 & 0.618 & 0.618 \\
+2 & O+TA & 2 & 0.700 & 0.649 \\
+3 & KA & 1 & 0.479 & 0.500 \\
+4 & A+PA+KA & 3 & 0.495 & 0.479 \\
+\midrule
+Mean & -- & 2.0 & 0.572 & 0.563 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=0.85\linewidth]{figures/handcrafted_nested_selected_vs_full.pdf}
+    \caption{Held-out Macro F1 for the handcrafted nested-selected protocol and the full eight-task assessment in each outer fold.}
+    \label{fig:nested}
+\end{figure}
+
+\subsection{Protocol Stability and Fixed-Protocol Check}
+
+The number of selected tasks was much more stable than the exact task combination. Across 50,000 participant-resampled selections, 62.09\% chose one task, 91.37\% chose one or two, and 98.27\% chose no more than three. The full eight-task assessment was selected only three times. Figure~\ref{fig:stability} shows the task-count distribution.
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=0.85\linewidth]{figures/protocol_stability_task_count.pdf}
+    \caption{Task-count distribution across 50,000 participant-resampled selections.}
+    \label{fig:stability}
+\end{figure}
+
+The exact protocol changed often. On average across the outer folds, the original fold-specific subset was reproduced in 20.7\% of resamples, and 151 different protocols appeared. KA appeared most often, in 50.57\% of selections. The fixed-protocol check also failed to find one reduced subset that worked across folds. The best candidate, O+TA+KA, had its point estimate inside the margin in four of five folds, but no reduced subset had lower-bound support in all five.
+
+\subsection{Duplicate Audit and WavLM Results}
+
+The raw-audio audit found one exact duplicate relationship connecting two ALS participants with contradictory targets in different outer folds. I removed both participants and reran the handcrafted nested analysis on the same 100-person cohort later used for WavLM. The selected protocols still used one to three tasks and reached a mean Macro F1 of 0.597, compared with 0.499 for all eight tasks. The low-task pattern survived the exclusion. The full-assessment score also fell from 0.563 to 0.499. I did not retune the model configurations after the exclusion. The test folds hold only 19 to 21 participants, so removing two can move a fold score noticeably. The 0.597 versus 0.499 gap should be read with that in mind.
+
+With WavLM, the reduced policy scored slightly below the full assessment. The five outer folds selected PA, A+PA, I, I, and PA, for an average of 1.2 tasks. Mean held-out Macro F1 was 0.651 for the reduced policy and 0.669 for all eight tasks. Figure~\ref{fig:wavlm} gives the fold-by-fold comparison.
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=0.85\linewidth]{figures/wavlm_selected_vs_full.pdf}
+    \caption{Held-out WavLM Macro F1 for the selected and full protocols in each outer fold.}
+    \label{fig:wavlm}
+\end{figure}
+
+On the same 100 participants, WavLM scored higher than the handcrafted features for both the full assessment (0.669 versus 0.499) and the nested-selected protocols (0.651 versus 0.597). The direction of the reduced-minus-full difference also changed: the selected protocols scored above the full assessment with handcrafted features and below it with WavLM.
+
+The paired difference was $-0.0178$. That point estimate sits inside the prespecified $-0.02$ boundary, but the bootstrap interval is wide. The two-sided 95\% interval was $[-0.0994, 0.0627]$, and the one-sided 95\% lower bound was $-0.0861$. Because the lower bound is below $-0.02$, the noninferiority criterion was not met. Figure~\ref{fig:ni} shows the point estimate, interval, and boundary.
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=0.85\linewidth]{figures/wavlm_noninferiority_interval.pdf}
+    \caption{Paired-bootstrap WavLM difference, reduced minus full. The one-sided 95\% lower bound falls below the $-0.02$ noninferiority boundary.}
+    \label{fig:ni}
+\end{figure}
+
+\subsection{Representation Sensitivity}
+
+The 8- and 32-component PCA checks kept the selected protocols small (1.0 and 1.6 tasks on average), but the held-out performance gap changed in size and direction with dimensionality, from $+0.043$ at 8 components to $-0.072$ at 32. Table~\ref{tab:pca} summarizes the three settings. None met the formal noninferiority criterion.
+
+\begin{table}[t]
+\centering
+\caption{WavLM PCA sensitivity. The 16-component setting is the primary analysis. NI indicates whether the noninferiority criterion was met.}
+\label{tab:pca}
+\small
+\begin{tabular}{cccccc}
+\toprule
+PCA/task & Mean tasks & Selected F1 & Full F1 & Difference & NI \\
+\midrule
+8 & 1.0 & 0.702 & 0.659 & $+0.043$ & No \\
+16 & 1.2 & 0.651 & 0.669 & $-0.018$ & No \\
+32 & 1.6 & 0.636 & 0.708 & $-0.072$ & No \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Stability-Aware Follow-Up}
+
+The first exploratory rule selected A+O+TA, A+U+KA, E+I, PA+TA, and A+PA+TA. These choices averaged 2.61 tasks, a 67.38\% reduction in recording count from the full protocol. Their worst inner-fold Macro F1 values ranged from 0.697 to 0.760, so the rule did select candidates that performed consistently across the inner folds of the training data.
+
+That consistency did not carry into the outer folds. Table~\ref{tab:stabilityaware} gives the held-out results. Mean selected Macro F1 was 0.635, compared with 0.669 for the full assessment, for a difference of $-0.0336$. The paired bootstrap reached the same conclusion. The two-sided 95\% interval was $[-0.1103, 0.0424]$, the one-sided 95\% lower bound was $-0.0988$, and 36.69\% of bootstrap differences were inside the $-0.02$ margin. The point estimate was outside the margin as well, so the exploratory noninferiority criterion was not met.
+
+\begin{table}[t]
+\centering
+\caption{Exploratory stability-aware WavLM follow-up. The mean task count is weighted by test-fold size, so it differs slightly from the unweighted fold average of 2.6.}
+\label{tab:stabilityaware}
+\small
+\begin{tabular}{clccc}
+\toprule
+Fold & Selected tasks & Count & Selected F1 & Full F1 \\
+\midrule
+0 & A+O+TA & 3 & 0.708 & 0.664 \\
+1 & A+U+KA & 3 & 0.649 & 0.649 \\
+2 & E+I & 2 & 0.568 & 0.632 \\
+3 & PA+TA & 2 & 0.649 & 0.649 \\
+4 & A+PA+TA & 3 & 0.600 & 0.749 \\
+\midrule
+Mean & -- & 2.61 & 0.635 & 0.669 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The stability-aware rule used more than twice as many tasks as the primary WavLM policy (2.61 versus 1.20) and still produced lower held-out Macro F1 (0.635 versus 0.651). Figure~\ref{fig:stabilityawaretradeoff} and Table~\ref{tab:wavlmpolicies} summarize the tradeoff. The second exploratory rule, which ranked subsets by their worst inner-fold gap to the full assessment, selected O+TA, A+U, A+E+U, PA+TA, and A+PA. It reached a mean held-out Macro F1 of 0.628 with a one-sided 95\% lower bound of $-0.1034$, so it did not meet the criterion either. I stopped testing new selection rules after these two runs, because repeatedly redesigning the rule around the same outer folds would make those held-out results part of the development process.
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=0.85\linewidth]{figures/wavlm_stability_aware_tradeoff.pdf}
+    \caption{Mean held-out Macro F1 versus mean task count for the primary WavLM policy, the stability-aware follow-up, and the full assessment.}
+    \label{fig:stabilityawaretradeoff}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\caption{Primary WavLM policy versus the stability-aware exploratory follow-up.}
+\label{tab:wavlmpolicies}
+\small
+\begin{tabular}{lrrrrr}
+\toprule
+Policy & Mean tasks & Selected F1 & Difference & 1-sided lower & Count reduction \\
+\midrule
+Primary nested & 1.20 & 0.651 & $-0.0178$ & $-0.0861$ & 85.00\% \\
+Stability-aware & 2.61 & 0.635 & $-0.0336$ & $-0.0988$ & 67.38\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Observed Recording Burden}
+
+For the primary WavLM policy, the 100 retained participants required 120 recordings instead of 800. Mean raw recorded duration fell from 111.15 seconds per participant to 16.70 seconds. Endpoint-trimmed duration fell from 107.98 to 16.28 seconds, and the nonsilent-frame proxy fell from 99.64 to 14.63 seconds. The four burden measures fell by 84.92--85.32\% (Table~\ref{tab:burden} and Figure~\ref{fig:duration}).
+
+\begin{table}[t]
+\centering
+\caption{Observed burden for the full assessment and the primary WavLM reduced policy.}
+\label{tab:burden}
+\small
+\begin{tabular}{lrrr}
+\toprule
+Measure & Full & Selected & Reduction \\
+\midrule
+Recordings / participant & 8.00 & 1.20 & 85.00\% \\
+Recorded seconds & 111.15 & 16.70 & 84.97\% \\
+Endpoint-trimmed seconds & 107.98 & 16.28 & 84.92\% \\
+Nonsilent-seconds proxy & 99.64 & 14.63 & 85.32\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=0.85\linewidth]{figures/recording_duration_burden.pdf}
+    \caption{Observed recording-time burden for the full assessment and the primary WavLM reduced policy.}
+    \label{fig:duration}
+\end{figure}
+
+Individual tasks also differed in length. Mean raw recording duration ranged from 12.23 seconds for E to 15.81 seconds for PA. Reporting both task count and duration avoids treating every task as if it costs the same amount of recording time.
+
+\section{Limitations}
+
+The study uses one dataset, one recording setup, and a cohort of 102 ALS participants. The WavLM analysis uses 100 participants after removing the two duplicate-connected participants. Nested cross-validation limits selection bias within this dataset, but it cannot replace evaluation on a separate cohort, device, language, or recording environment. The selected task identities were unstable, and the WavLM analysis did not establish noninferiority. The PCA sensitivity results also show that the performance gap changes with representation dimensionality.
+
+Both stability-aware follow-ups are post hoc, because their design was motivated by results I had already seen on these outer folds. I fixed each rule before running it, but even a positive result would have needed independent data for confirmation. Task count and recording duration are burden proxies; VOC-ALS does not measure fatigue, perceived effort, total interaction time, or patient preference.

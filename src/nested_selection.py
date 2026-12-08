@@ -1,6 +1,6 @@
 """Leakage-safe nested task selection (primary handcrafted result) and its delta sensitivity.
 
-Delta 0.02 is the locked primary rule. Deltas 0.01 and 0.05 reuse the same
+Delta 0.02 is the primary rule. Deltas 0.01 and 0.05 reuse the same
 inner-CV scores and only change which subset counts as competitive.
 """
 
@@ -92,7 +92,6 @@ def primary_summary(fold_metrics: pd.DataFrame, full_metrics: pd.DataFrame, part
                 for row in comparison.itertuples(index=False)
             ],
         },
-        "interpretation_status": "Leakage-safe nested-CV estimate of the task-selection procedure on the VOC-ALS cohort. This is not external clinical validation and does not establish that any selected task is universally sufficient.",
     }
 
 
@@ -166,7 +165,6 @@ def delta_record(fold_metrics: pd.DataFrame, configurations, participants: int) 
         "frozen_configurations": {str(fold): config for fold, config in sorted(configurations.items())},
         "results_by_delta": results,
         "paired_macro_f1_comparisons_to_primary": comparisons,
-        "interpretation_status": "Delta 0.02 remains the locked primary analysis. Delta 0.01 and delta 0.05 are prespecified sensitivity checks. Their outer-test performance must not be used to replace the primary delta. Results are based on participant-disjoint nested cross-validation within the VOC-ALS cohort and are not external clinical validation.",
     }
 
 

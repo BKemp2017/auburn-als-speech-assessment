@@ -5252,6 +5252,5 @@
         }
       }
     }
-  ],
-  "interpretation_status": "Participant resampling measures selection stability conditional on the frozen folds, fitted inner models, published acoustic features, and VOC-ALS cohort. Exact protocol instability does not invalidate a stable burden conclusion. These results are not external clinical validation and do not establish that one task is universally sufficient."
+  ]
 }

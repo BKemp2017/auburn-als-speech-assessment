@@ -79,6 +79,5 @@
         0.10181144078374983
       ]
     }
-  },
-  "interpretation_status": "Post-selection discovery uncertainty. These bootstrap intervals condition on the selected protocols and do not remove task-selection optimism."
+  }
 }
