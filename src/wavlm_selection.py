@@ -226,7 +226,7 @@ def select_final_stability(inner: pd.DataFrame) -> pd.DataFrame:
     for outer_fold, fold in inner.groupby("outer_fold", sort=True):
         full = fold.loc[fold["subset_id"].eq(FULL_ID)].iloc[0]
         reference = float(full["inner_macro_f1_mean"])
-        competitive = fold.loc[fold["task_count"].between(1, MAX_STABILITY_TASKS) & fold["inner_macro_f1_mean"].ge(reference - DELTA - 1e-12)].copy()
+        competitive = fold.loc[fold["task_count"].between(1, MAX_STABILITY_TASKS) & fold["inner_macro_f1_mean"].ge(reference - DELTA)].copy()
         differences = competitive[INNER_COLUMNS].to_numpy(float) - full[INNER_COLUMNS].to_numpy(float)
         competitive["worst_inner_difference"] = differences.min(axis=1)
         row = competitive.sort_values(
@@ -559,7 +559,7 @@ def final_stability(design, embeddings, primary: dict) -> None:
     write_csv(fold_metrics, "final_stability_aware_fold_metrics.csv")
     write_csv(predictions, "final_stability_aware_predictions.csv")
     write_csv(boot, "final_stability_aware_bootstrap.csv")
-    mean_tasks = float(fold_metrics["task_count"].mean())
+    mean_tasks = float((fold_metrics["task_count"] * fold_metrics["test_participants"]).sum() / len(design.labels))
     write_json(
         EXPERIMENTS / "final_stability_aware_wavlm.json",
         {

@@ -21,7 +21,7 @@ Among the competitive subsets, I choose fewer tasks first, then higher mean Macr
 
 \subsection{Selection Stability}
 
-I repeat the inner-fold selection under 10,000 paired participant bootstrap resamples per outer fold, for 50,000 selection decisions. Outer-test participants are never used during this resampling. I record both the number of selected tasks and the exact protocol and report the stability of each separately. A fixed-protocol check uses the same resamples but does not rerun selection. For each of the 254 reduced subsets, it asks whether Macro F1 stays within $\delta$ of the full assessment in every outer fold.
+I repeat the inner-fold selection under 10,000 paired participant bootstrap resamples per outer fold, for 50,000 selection decisions. The models are not refit: each resample rescores the saved inner-validation predictions, so the analysis captures variation in which participants are scored but not variation in model training. Outer-test participants are never used during this resampling. I record both the number of selected tasks and the exact protocol and report the stability of each separately. A fixed-protocol check uses the same resamples but does not rerun selection. For each of the 254 reduced subsets, it asks whether Macro F1 stays within $\delta$ of the full assessment in every outer fold. A subset has lower-bound support in a fold when the lower end of the two-sided 95\% percentile interval for its paired difference from the full assessment is at least $-\delta$. This bound is stricter than the one-sided bound used for the WavLM comparison.
 
 \subsection{Raw-Audio Audit and WavLM Extension}
 
